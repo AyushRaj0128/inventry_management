@@ -1,0 +1,27 @@
+{
+  "name": "stockflow",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:e2e": "node scripts/dev-e2e.mjs",
+    "build": "npm run build -w @stockflow/shared && npm run build -w @stockflow/api && npm run build -w @stockflow/web",
+    "test": "npm run test:unit && npm run test:e2e",
+    "test:unit": "npm run test -w @stockflow/api",
+    "test:e2e": "node scripts/test-e2e.mjs",
+    "test:e2e:headed": "node scripts/test-e2e.mjs --headed",
+    "lint": "npm run lint -w @stockflow/shared && npm run lint -w @stockflow/api && npm run lint -w @stockflow/web",
+    "format": "prettier --write .",
+    "db:seed": "npm run db:seed -w @stockflow/api",
+    "db:reset": "npm run db:reset -w @stockflow/api"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.46.1",
+    "prettier": "^3.3.3",
+    "typescript": "^5.5.4"
+  }
+}

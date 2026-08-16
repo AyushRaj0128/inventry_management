@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    env:
+      NODE_ENV: test
+      PORT: 5000
+      MONGODB_URI: mongodb://localhost:27017/stockflow_ci?replicaSet=rs0
+      CLIENT_URL: http://127.0.0.1:5173
+      VITE_API_URL: http://127.0.0.1:5000/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: docker compose up -d
+      - name: Wait for MongoDB replica set
+        run: |
+          for i in {1..30}; do
+            state=$(docker exec stockflow-mongo mongosh --quiet --eval "try { rs.status().myState } catch (e) { 0 }" || true)
+            if [ "$state" = "1" ]; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs stockflow-mongo
+          exit 1
+      - run: npx playwright install --with-deps chromium
+      - run: npm run db:reset
+      - run: npm run lint
+      - run: npm run test:unit
+      - run: npm run test:e2e
+      - run: npm run build
